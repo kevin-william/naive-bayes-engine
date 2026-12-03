@@ -40,3 +40,7 @@ No TypeScript, use `spawnSync("naive-bayes-engine", argumentos,
 { input: JSON.stringify(entradas), encoding: "utf8" })`. Verifique `error`
 e `status` antes de interpretar `stdout`. O código 2 indica erro de entrada,
 modelo ou argumento. As mensagens de erro ficam em `stderr`.
+
+## Comparação com um motor existente
+
+Execute python -m validacao.comparar_motor CAMINHO_DO_MOTOR. O script carrega apenas um arquivo Python local confiável, gera dados sintéticos e compara os modelos na mesma partição de teste. A opção --amostra recebe um JSON rotulado local. Mantenha entradas e relatórios privados fora do Git.
