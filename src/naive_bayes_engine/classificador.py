@@ -10,6 +10,7 @@ from math import exp, fsum, isfinite, log
 class Previsao:
     rotulo: str
     escores: dict[str, float]
+    contribuicoes: dict[str, float]
 
 
 def validar_rotulo(rotulo: str) -> None:
@@ -121,9 +122,25 @@ class ClassificadorMultinomial:
             rotulo: exp(valor - maior) for rotulo, valor in logaritmos.items()
         }
         total = fsum(exponenciais.values())
+        segunda = max(
+            (rotulo for rotulo in logaritmos if rotulo != vencedor),
+            key=logaritmos.__getitem__,
+        )
+        contribuicoes = self._explicar(conhecidos, vencedor, segunda)
         return Previsao(vencedor, {
             rotulo: valor / total for rotulo, valor in exponenciais.items()
-        })
+        }, contribuicoes)
+
+    def _explicar(
+        self, atributos: dict[str, float], vencedor: str, segunda: str
+    ) -> dict[str, float]:
+        return {
+            nome: peso * (
+                self._logaritmo_condicional(vencedor, nome)
+                - self._logaritmo_condicional(segunda, nome)
+            )
+            for nome, peso in atributos.items()
+        }
 
     def prever_lote(self, exemplos: Iterable[Mapping[str, float]]) -> list[Previsao]:
         return [self.prever(atributos) for atributos in exemplos]

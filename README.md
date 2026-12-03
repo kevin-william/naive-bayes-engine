@@ -11,3 +11,7 @@ Atributos têm nomes textuais e pesos finitos não negativos.
 ## Modo simples
 
 Execute exemplos/chamados.py para experimentar três classes. A suavização controla o peso de atributos raros. Funções personalizadas são aplicadas no treino e na previsão.
+
+## Modo avançado
+
+Execute exemplos/campos_ponderados.py para ver pesos por campo e n-gramas. A contribuição compara as duas classes mais bem colocadas. Valores positivos favorecem a vencedora.
