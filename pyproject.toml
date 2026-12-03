@@ -11,3 +11,6 @@ readme = "README.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.scripts]
+naive-bayes-engine = 'naive_bayes_engine.linha_de_comando:executar'

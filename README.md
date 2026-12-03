@@ -23,3 +23,20 @@ Use salvar_modelo(modelo, caminho) e carregar_modelo(caminho) de naive_bayes_eng
 ## Avaliação e revisão
 
 Use dividir_estratificado para reservar treino, validação e teste. Observe a distribuição de classes raras. Compare pesos e tamanhos de n-gramas na validação com avaliar. Escolha o limiar com medir_revisao, observando cobertura e acerto entre aceitos. Avalie uma vez no teste reservado. Os escores são normalizados e precisam de validação para estimar acerto real.
+ 
+## Linha de comando
+
+```powershell
+'["senha", "fatura"]' | naive-bayes-engine --modelo modelos/treinado.json --stdin-json
+naive-bayes-engine --modelo modelos/treinado.json --entrada entradas.json
+```
+
+Envie uma lista em JSON com o tipo de entrada do modelo. A saída é uma lista
+na mesma ordem, com previsão e decisão de revisão em cada item. Use
+`--limiar` para ativar a revisão. Modelos com funções Python personalizadas
+devem ser carregados pela API Python.
+
+No TypeScript, use `spawnSync("naive-bayes-engine", argumentos,
+{ input: JSON.stringify(entradas), encoding: "utf8" })`. Verifique `error`
+e `status` antes de interpretar `stdout`. O código 2 indica erro de entrada,
+modelo ou argumento. As mensagens de erro ficam em `stderr`.
