@@ -3,14 +3,14 @@
 Classificador multinomial em Python puro. A API usa nomes em português.
 
 Instalação local: `python -m pip install .`. Para desenvolver, use
-`python -m pip install -e .` e `python -m unittest discover -s testes`.
+`python -m pip install -e .` e `python -m unittest discover -s testes -p "teste_*.py"`.
 
 O núcleo aceita pares de mapeamento de atributos e rótulo no treino.
 Atributos têm nomes textuais e pesos finitos não negativos.
 
 ## Modo simples
 
-Execute exemplos/chamados.py para experimentar três classes. A suavização controla o peso de atributos raros. Funções personalizadas são aplicadas no treino e na previsão.
+Execute `python exemplos/chamados.py --modelo modelos/treinado.json` para treinar três classes, salvar e recarregar o modelo que será usado no exemplo da linha de comando. A suavização controla o peso de atributos raros. Funções personalizadas são aplicadas no treino e na previsão.
 
 ## Modo avançado
 
