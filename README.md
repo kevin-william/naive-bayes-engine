@@ -44,3 +44,5 @@ modelo ou argumento. As mensagens de erro ficam em `stderr`.
 ## Comparação com um motor existente
 
 Execute python -m validacao.comparar_motor CAMINHO_DO_MOTOR. O script carrega apenas um arquivo Python local confiável, gera dados sintéticos e compara os modelos na mesma partição de teste. A opção --amostra recebe um JSON rotulado local. Mantenha entradas e relatórios privados fora do Git.
+
+Se a integração usa uma regra de prioridade por remetente, informe --regra NOME_DA_FUNCAO. O comparador apresenta a decisão final e o resultado estatístico em seções separadas. Use --remetente-de-teste para cobrir a regra com dados sintéticos.

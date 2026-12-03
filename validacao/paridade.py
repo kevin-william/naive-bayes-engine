@@ -49,12 +49,13 @@ def treinar_referencia(referencia, treino, suavizacao, frequencia_minima):
 def comparar_particao(
     referencia, legado, classificador, documentos,
     decidir: Callable | None = None,
+    prever_legado: Callable | None = None,
 ) -> dict:
     esperados, anteriores, atuais = [], [], []
     divergencias = 0
     maior_diferenca_de_confianca = 0.0
     for documento in documentos:
-        anterior = legado.predict_single(documento)
+        anterior = (prever_legado or legado.predict_single)(documento)
         atual = converter_previsao_binaria(
             classificador, referencia.extract_features(documento), referencia.CLASSES
         )
