@@ -151,3 +151,100 @@ Execute python -m validacao.comparar_motor CAMINHO_DO_MOTOR. O script carrega ap
 Se a integração usa uma regra de prioridade por remetente, informe --regra NOME_DA_FUNCAO. O comparador apresenta a decisão final e o resultado estatístico em seções separadas. Use --remetente-de-teste para cobrir a regra com dados sintéticos.
 
 Para validar o contrato JSON antigo com um modelo existente, execute python -m validacao.compatibilidade PASTA_DO_MOTOR --stdin-json. Encaminhe o payload antigo pela entrada padrão. Caminhos e argumentos legados continuam configuráveis e --regra habilita a prioridade opcional. Esse adaptador roda fora do pacote e usa a interface local existente.
+
+
+## Guia de uso
+
+### 1. Instalar e configurar
+
+Use Python 3.10 ou superior com `pip`. O motor usa apenas a biblioteca padrão em execução. Para instalar a partir do código-fonte, o `pip` prepara o `setuptools>=77` como dependência de build, etapa que pode precisar de acesso ao índice de pacotes.
+
+```powershell
+git clone https://github.com/kevin-william/naive-bayes-engine.git
+Set-Location naive-bayes-engine
+python --version
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\naive-bayes-engine.exe --help
+```
+
+No Linux e no macOS, os caminhos equivalentes são `./.venv/bin/python` e `./.venv/bin/naive-bayes-engine`. Para desenvolver, use `python -m pip install -e .` com o Python do ambiente virtual.
+
+**Variáveis de ambiente.** A execução dispensa arquivo `.env`, variáveis de ambiente específicas, credenciais, serviços externos e banco de dados. A ativação do ambiente virtual é opcional quando os executáveis são chamados pelos caminhos acima.
+
+### 2. Rodar o primeiro exemplo
+
+```powershell
+.\.venv\Scripts\python.exe exemplos/chamados.py --modelo modelos/treinado.json
+'["senha bloqueada", "fatura duplicada"]' | .\.venv\Scripts\naive-bayes-engine.exe --modelo modelos/treinado.json --stdin-json
+```
+
+O primeiro comando treina um modelo com três categorias de chamados fictícios, grava o JSON e carrega o modelo para uma previsão. O segundo classifica duas entradas em lote. A CLI usa um modelo já treinado. Para treinar com seus dados, use a API Python.
+
+### 3. Alimentar o motor com seus dados
+
+No treino, cada exemplo é um par `(entrada, rotulo)`. Use rótulos textuais não vazios e pelo menos dois rótulos distintos. Na previsão, envie apenas a entrada, com o mesmo formato usado para treinar o modelo.
+
+| Modo | Entrada de um documento | Quando usar |
+| --- | --- | --- |
+| Texto | `"Senha bloqueada no portal"` | Chamados, comentários ou outros documentos textuais |
+| Campos | `{"titulo": "Senha bloqueada", "descricao": "Falha no portal"}` | Partes do documento com pesos diferentes |
+| Atributos | `{"senha": 2, "bloqueio": 1}` | Contagens ou pesos finitos não negativos calculados pela integração |
+
+#### Treinar a partir de um CSV
+
+Salve `treino.csv` em UTF-8 na raiz do projeto. Neste exemplo, o separador é vírgula. Para uma planilha exportada com ponto e vírgula, passe `delimiter=";"` ao `csv.DictReader`.
+
+```csv
+texto,rotulo
+Não consigo entrar no portal,acesso
+Minha senha foi bloqueada,acesso
+A fatura veio duplicada,financeiro
+Preciso da segunda via da cobrança,financeiro
+A impressora está sem papel,equipamento
+O monitor não liga,equipamento
+```
+
+Salve este script como `treinar.py`. Para uso real, reúna exemplos representativos de cada classe e reserve dados rotulados para avaliar o modelo.
+
+```python
+import csv
+from pathlib import Path
+
+from naive_bayes_engine.persistencia import salvar_modelo
+from naive_bayes_engine.texto import ClassificadorDeTexto
+
+with Path("treino.csv").open(encoding="utf-8-sig", newline="") as arquivo:
+    exemplos = [(linha["texto"], linha["rotulo"]) for linha in csv.DictReader(arquivo)]
+
+classificador = ClassificadorDeTexto(suavizacao=0.5, frequencia_minima=1)
+classificador.treinar(exemplos)
+
+caminho = Path("modelos/meu_modelo.json")
+caminho.parent.mkdir(parents=True, exist_ok=True)
+salvar_modelo(classificador, caminho)
+```
+
+```powershell
+.\.venv\Scripts\python.exe treinar.py
+```
+
+Para dar pesos diferentes a título e descrição, veja o [exemplo de campos ponderados](exemplos/campos_ponderados.py). Para usar atributos calculados pela sua integração, instancie `ClassificadorMultinomial` e passe a `treinar()` pares com o mapeamento de pesos e o rótulo.
+
+### 4. Classificar um lote em JSON
+
+Salve `entradas.json` em UTF-8 na raiz do projeto. Para o modelo de texto acima, use uma lista de strings.
+
+```json
+["Preciso desbloquear minha senha", "A cobrança veio em duplicidade"]
+```
+
+```powershell
+.\.venv\Scripts\naive-bayes-engine.exe --modelo modelos/meu_modelo.json --entrada entradas.json
+```
+
+Para um modelo de campos, use uma lista de objetos como `[{"titulo": "Acesso", "descricao": "Senha bloqueada"}]`. Para um modelo de atributos, use uma lista de mapeamentos como `[{"senha": 2, "bloqueio": 1}]`. Use as chaves definidas pela sua representação de treino. Prefira um arquivo UTF-8 para entradas com acentos no PowerShell e evite depender da codificação do pipe.
+
+A saída mantém a ordem das entradas. Cada item contém `previsao`, com `rotulo`, `escores` e `contribuicoes`, e a decisão `encaminhar_para_revisao`. Para ativar a revisão, acrescente `--limiar 0.75`. Nesse exemplo, a previsão vai para revisão se o escore do rótulo vencedor ficar abaixo de `0.75`. Escolha o limiar com dados de validação.
+
+Pela API Python, chame `carregar_modelo("modelos/meu_modelo.json")` de `naive_bayes_engine.persistencia` e use `prever(entrada)` ou `prever_lote(entradas)`. Se o modelo foi treinado com funções personalizadas de pré-processamento ou tokenização, forneça as mesmas funções ao carregá-lo pela API Python.
