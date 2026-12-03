@@ -8,6 +8,109 @@ Instalação local: `python -m pip install .`. Para desenvolver, use
 O núcleo aceita pares de mapeamento de atributos e rótulo no treino.
 Atributos têm nomes textuais e pesos finitos não negativos.
 
+## Fluxo da aplicação
+
+A aplicação funciona como um classificador Naive Bayes Multinomial e pode
+trabalhar com atributos, textos ou campos separados.
+
+```text
+Entrada
+  ↓
+Pré-processamento e tokenização
+  ↓
+Extração de atributos
+  ↓
+Treino ou previsão
+  ↓
+Cálculo dos escores por rótulo
+  ↓
+Rótulo vencedor
+  ↓
+Opcional: decisão de revisão humana
+```
+
+### Processamento de texto
+
+`ClassificadorDeTexto` é responsável pela adaptação entre textos humanos e o
+classificador multinomial:
+
+1. `normalizar_texto()` aplica normalização Unicode com NFC e converte o texto
+   para minúsculas com `casefold()`.
+2. `separar_palavras()` divide o texto em unidades textuais.
+3. `_extrair_atributos()` transforma o texto em um `Counter`, registrando a
+   quantidade de vezes que cada palavra aparece.
+4. `treinar()` envia os atributos extraídos e seus rótulos para o classificador
+   central.
+5. `prever()` extrai os atributos da entrada e solicita o rótulo ao
+   classificador.
+6. `prever_lote()` repete esse processo para uma coleção de textos.
+
+Por exemplo:
+
+```text
+"COBRANÇA duplicada"
+  → normalização
+"cobrança duplicada"
+  → tokenização
+["cobrança", "duplicada"]
+  → contagem
+Counter({"cobrança": 1, "duplicada": 1})
+```
+
+### Treino
+
+Durante o treino, o classificador:
+
+1. conta quantos documentos existem por rótulo;
+2. conta quantas vezes cada atributo aparece em cada rótulo;
+3. constrói o vocabulário;
+4. remove atributos cuja frequência é inferior à configuração;
+5. calcula os denominadores utilizados na previsão;
+6. aplica suavização para evitar probabilidade igual a zero.
+
+Os exemplos de treino são pares compostos por atributos e rótulo:
+
+```python
+("Senha bloqueada no acesso", "acesso")
+("Fatura com cobrança duplicada", "financeiro")
+```
+
+É necessário haver pelo menos dois rótulos distintos no conjunto de treino.
+
+### Previsão
+
+Durante a previsão, o classificador:
+
+1. elimina atributos com peso zero;
+2. mantém apenas atributos presentes no vocabulário aprendido;
+3. calcula um logaritmo para cada rótulo;
+4. escolhe o rótulo com maior valor;
+5. converte os logaritmos em probabilidades normalizadas;
+6. calcula as contribuições dos atributos que diferenciam o vencedor do
+   segundo rótulo mais provável.
+
+O objeto `Previsao` contém:
+
+- `rotulo`: rótulo vencedor;
+- `escores`: probabilidade normalizada de cada rótulo;
+- `contribuicoes`: contribuição de cada atributo na diferença entre os dois
+  rótulos mais prováveis.
+
+Valores positivos em `contribuicoes` favorecem o rótulo vencedor.
+
+### Recursos complementares
+
+- `ClassificadorDeTexto` processa textos simples.
+- `ClassificadorDeCampos` permite pesos por campo e n-gramas.
+- `ClassificadorMultinomial` concentra treino, cálculo estatístico e previsão.
+- `salvar_modelo()` e `carregar_modelo()` persistem e restauram modelos em JSON.
+- `dividir_estratificado()` separa exemplos entre treino, validação e teste.
+- `avaliar()` produz matriz de confusão, métricas por classe e acurácia.
+- `PoliticaDeRevisao` encaminha previsões para revisão humana com base em um
+  limiar.
+- A linha de comando recebe uma lista em JSON e retorna uma previsão com a
+  decisão de revisão para cada entrada.
+
 ## Modo simples
 
 Execute `python exemplos/chamados.py --modelo modelos/treinado.json` para treinar três classes, salvar e recarregar o modelo que será usado no exemplo da linha de comando. A suavização controla o peso de atributos raros. Funções personalizadas são aplicadas no treino e na previsão.
