@@ -46,3 +46,5 @@ modelo ou argumento. As mensagens de erro ficam em `stderr`.
 Execute python -m validacao.comparar_motor CAMINHO_DO_MOTOR. O script carrega apenas um arquivo Python local confiável, gera dados sintéticos e compara os modelos na mesma partição de teste. A opção --amostra recebe um JSON rotulado local. Mantenha entradas e relatórios privados fora do Git.
 
 Se a integração usa uma regra de prioridade por remetente, informe --regra NOME_DA_FUNCAO. O comparador apresenta a decisão final e o resultado estatístico em seções separadas. Use --remetente-de-teste para cobrir a regra com dados sintéticos.
+
+Para validar o contrato JSON antigo com um modelo existente, execute python -m validacao.compatibilidade PASTA_DO_MOTOR --stdin-json. Encaminhe o payload antigo pela entrada padrão. Caminhos e argumentos legados continuam configuráveis e --regra habilita a prioridade opcional. Esse adaptador roda fora do pacote e usa a interface local existente.

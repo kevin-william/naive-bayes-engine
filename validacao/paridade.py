@@ -1,7 +1,7 @@
 """Comparação sobre partições idênticas e atributos do consumidor."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import exp
 
 from naive_bayes_engine import ClassificadorMultinomial
@@ -14,6 +14,8 @@ class ResultadoComparavel:
     rotulo: str
     escores: dict[str, float]
     confianca: float
+    margem: float = 0.0
+    contribuicoes: dict[str, float] = field(default_factory=dict)
 
 
 def converter_previsao_binaria(classificador, atributos, rotulos):
@@ -33,7 +35,10 @@ def converter_previsao_binaria(classificador, atributos, rotulos):
     escores = {rotulo: valor / total for rotulo, valor in exponenciais.items()}
     margem = abs(logaritmos[rotulos[0]] - logaritmos[rotulos[1]])
     confianca = 1 / (1 + exp(-margem / max(len(conhecidos), 1) ** 0.5))
-    return ResultadoComparavel(max(rotulos, key=escores.__getitem__), escores, confianca)
+    contribuicoes = classificador._explicar(conhecidos, rotulos[0], rotulos[1])
+    return ResultadoComparavel(
+        max(rotulos, key=escores.__getitem__), escores, confianca, margem, contribuicoes
+    )
 
 
 def treinar_referencia(referencia, treino, suavizacao, frequencia_minima):

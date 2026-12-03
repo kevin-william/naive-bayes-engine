@@ -1,6 +1,6 @@
 """Comparação de decisões de integração com a saída estatística preservada."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from unittest.mock import patch
 
 from validacao.paridade import ResultadoComparavel, comparar_particao
@@ -17,8 +17,9 @@ def aplicar_regra(previsao, rotulo_prioritario):
         rotulo: max(escore, 0.9999) if rotulo == rotulo_prioritario else min(escore, 0.0001)
         for rotulo, escore in previsao.escores.items()
     }
-    return DecisaoDaIntegracao(previsao, ResultadoComparavel(
-        rotulo_prioritario, escores_legados, max(previsao.confianca, 0.99)
+    return DecisaoDaIntegracao(previsao, replace(
+        previsao, rotulo=rotulo_prioritario, escores=escores_legados,
+        confianca=max(previsao.confianca, 0.99),
     ))
 
 
