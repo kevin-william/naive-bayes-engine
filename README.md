@@ -19,3 +19,7 @@ Execute exemplos/campos_ponderados.py para ver pesos por campo e n-gramas. A con
 ## Persistência
 
 Use salvar_modelo(modelo, caminho) e carregar_modelo(caminho) de naive_bayes_engine.persistencia. Passe novamente as funções personalizadas ao carregar. Trate o JSON treinado como parte dos dados de origem, pois ele contém vocabulário e contagens.
+
+## Avaliação e revisão
+
+Use dividir_estratificado para reservar treino, validação e teste. Observe a distribuição de classes raras. Compare pesos e tamanhos de n-gramas na validação com avaliar. Escolha o limiar com medir_revisao, observando cobertura e acerto entre aceitos. Avalie uma vez no teste reservado. Os escores são normalizados e precisam de validação para estimar acerto real.
